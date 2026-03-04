@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EB-1A Criteria Auto-Scorer | Extraordinary Ability Self-Assessment</title>
+  <meta name="description" content="Paste your CV and get instant AI scoring against all 10 USCIS EB-1A extraordinary ability criteria. Free, private, runs in your browser."/>
+  <meta property="og:title" content="EB-1A Criteria Auto-Scorer"/>
+  <meta property="og:description" content="Free AI tool to score your CV against all 10 USCIS EB-1A criteria. See your strengths, gaps, and what to fix first."/>
+  <meta property="og:type" content="website"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131d;
+      --surface2: #1c1c2e;
+      --border: #252540;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --accent3: #818cf8;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e2f0;
+      --muted: #7a7a9a;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(160deg, #0f0f1e 0%, #12122a 40%, #1a1040 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #c4b5fd, #818cf8, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(108, 99, 255, 0.12);
+      border: 1px solid rgba(108,99,255,0.3);
+      color: var(--accent2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge.green {
+      background: rgba(16,185,129,0.1);
+      border-color: rgba(16,185,129,0.3);
+      color: var(--green);
+    }
+
+    /* Main layout */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    /* API Key input */
+    .key-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .key-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 0.875rem;
+      font-family: 'Courier New', monospace;
+      transition: border-color 0.2s;
+    }
+
+    .key-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .key-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .key-note a { color: var(--accent2); text-decoration: none; }
+    .key-note a:hover { text-decoration: underline; }
+
+    /* CV input */
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 16px;
+      font-size: 0.875rem;
+      line-height: 1.7;
+      resize: vertical;
+      min-height: 240px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea::placeholder { color: var(--muted); }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) { background: #5a52e0; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108,99,255,0.3); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 11px 18px;
+      font-size: 0.85rem;
+    }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+    /* Error */
+    .error-box {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #fca5a5;
+      font-size: 0.875rem;
+      display: none;
+      margin-bottom: 18px;
+    }
+
+    /* Loading */
+    .loading-box {
+      display: none;
+      text-align: center;
+      padding: 56px 20px;
+    }
+
+    .spinner-ring {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .loading-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .progress-bar {
+      width: 240px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 20px auto 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* ============================
+       RESULTS
+       ============================ */
+    #results { display: none; }
+
+    /* Summary banner */
+    .summary-banner {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-banner::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(108,99,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .strength-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+    }
+
+    .strength-strong  { background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+    .strength-moderate { background: rgba(245,158,11,0.12); color: var(--yellow); border: 1px solid rgba(245,158,11,0.35); }
+    .strength-needs_work { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+
+    .assessment-text {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 18px 22px;
+      flex: 1;
+      min-width: 130px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent2);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ready-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-top: 20px;
+    }
+
+    .ready-yes { background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .ready-no  { background: rgba(245,158,11,0.1); color: var(--yellow); border: 1px solid rgba(245,158,11,0.3); }
+
+    /* Priorities */
+    .priorities-card {
+      background: var(--surface);
+      border: 1px solid rgba(108,99,255,0.4);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .priorities-card .section-heading {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 16px;
+    }
+
+    .priority-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .priority-item:last-child { border-bottom: none; }
+
+    .priority-num {
+      background: var(--accent);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .priority-text {
+      font-size: 0.925rem;
+      line-height: 1.55;
+      padding-top: 3px;
+    }
+
+    /* Criteria grid */
+    .section-heading-main {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .crit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: border-color 0.2s, transform 0.15s;
+      cursor: default;
+    }
+
+    .crit-card:hover { transform: translateY(-2px); border-color: rgba(108,99,255,0.4); }
+
+    .crit-card.tier-high  { border-left: 3px solid var(--green); }
+    .crit-card.tier-med   { border-left: 3px solid var(--yellow); }
+    .crit-card.tier-low   { border-left: 3px solid var(--red); }
+
+    .crit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .crit-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .score-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-high { background: rgba(16,185,129,0.15); color: var(--green); }
+    .pill-med  { background: rgba(245,158,11,0.15); color: var(--yellow); }
+    .pill-low  { background: rgba(239,68,68,0.15); color: var(--red); }
+
+    .score-bar-bg {
+      background: var(--border);
+      border-radius: 3px;
+      height: 5px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+      width: 0%;
+    }
+
+    .crit-verdict {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .evidence-block, .gaps-block {
+      margin-top: 8px;
+    }
+
+    .block-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .evidence-block .block-label { color: var(--green); }
+    .gaps-block .block-label { color: #f87171; }
+
+    .ev-item, .gap-item {
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      padding: 2px 0;
+    }
+
+    .ev-item::before  { content: "✓"; color: var(--green); flex-shrink: 0; font-size: 0.75rem; margin-top: 2px; }
+    .gap-item::before { content: "→"; color: #f87171; flex-shrink: 0; font-size: 0.75rem; margin-top: 2px; }
+
+    /* Reset button */
+    .reset-row {
+      text-align: center;
+      padding: 8px 0 24px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer a { color: var(--accent2); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.5rem; }
+      .stat-num { font-size: 1.8rem; }
+      .criteria-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">⚖️</span>
+  <h1>EB-1A Criteria Auto-Scorer</h1>
+  <p>Paste your CV — get instant AI analysis across all 10 USCIS extraordinary ability criteria</p>
+  <div class="badges">
+    <span class="badge">🤖 Powered by Claude</span>
+    <span class="badge green">🔒 Runs in your browser — nothing stored</span>
+    <span class="badge">⚡ ~20 seconds</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- API Key -->
+  <div class="card">
+    <div class="card-header">🔑 Anthropic API Key</div>
+    <div class="key-row">
+      <input type="password" id="apiKeyInput" class="key-input"
+        placeholder="sk-ant-api03-..."
+        oninput="saveKey()"
+        autocomplete="off"
+      />
+      <span id="keyStatus" style="font-size:0.8rem; color:var(--muted);">Not set</span>
+    </div>
+    <p class="key-note">
+      Stays in your browser only (localStorage). Never sent to any server except Anthropic directly.
+      Get your key at <a href="https://console.anthropic.com/keys" target="_blank">console.anthropic.com/keys</a>.
+    </p>
+  </div>
+
+  <!-- CV Input -->
+  <div class="card">
+    <div class="card-header">📋 Your CV / Resume</div>
+    <textarea id="cvInput"
+      placeholder="Paste your full CV or resume text here...
+
+Include everything — the more context the better:
+• Education and degrees
+• Work experience and titles
+• Publications and conference papers (with citation counts if known)
+• Awards, honors, fellowships
+• Patents
+• Press coverage and media mentions
+• Invited talks and keynotes
+• Peer review and judging activities
+• Open source projects or products (with star counts, user counts)
+• Salary or equity compensation info (optional)
+• Board memberships, advisory roles"
+      oninput="updateCharCount()"
+    ></textarea>
+    <div class="char-count" id="charCount">0 characters</div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="scoreBtn" onclick="scoreCV()">
+        🔍 Score My CV
+      </button>
+      <button class="btn btn-ghost" onclick="loadSample()">
+        📄 Load Sample CV
+      </button>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Loading -->
+  <div class="loading-box" id="loadingBox">
+    <div class="spinner-ring"></div>
+    <div class="loading-title">Analyzing your CV against all 10 EB-1A criteria...</div>
+    <div class="loading-sub">Claude is reading your background and scoring each criterion.<br/>This takes about 15–25 seconds.</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <!-- Summary Banner -->
+    <div class="summary-banner">
+      <div id="strengthBadge"></div>
+      <div class="assessment-text" id="assessmentText"></div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="statStrong">—</div>
+          <div class="stat-label">Strong Criteria (7+)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAvg">—</div>
+          <div class="stat-label">Avg Score / 10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Criteria Needed</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statMeet">—</div>
+          <div class="stat-label">Criteria Qualifying</div>
+        </div>
+      </div>
+      <div id="readyToFile"></div>
+    </div>
+
+    <!-- Top Priorities -->
+    <div class="priorities-card">
+      <div class="section-heading">🎯 Top 3 Priorities to Strengthen Your Case</div>
+      <div id="prioritiesList"></div>
+    </div>
+
+    <!-- Criteria Grid -->
+    <div class="section-heading-main">📊 All 10 Criteria — Detailed Breakdown</div>
+    <div class="criteria-grid" id="criteriaGrid"></div>
+
+    <!-- Reset -->
+    <div class="reset-row">
+      <button class="btn btn-ghost" onclick="resetAll()">↩ Analyze a different CV</button>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  Free &amp; open source ·
+  <a href="https://github.com/pagidik/eb1a-criteria-scorer" target="_blank">GitHub</a> ·
+  Not legal advice — always consult a qualified immigration attorney ·
+  Built overnight by <a href="https://linkedin.com/in/kishore005" target="_blank">Kishore</a>
+</footer>
+
+<script>
+// ──────────────────────────────────────────────
+//  API KEY
+// ──────────────────────────────────────────────
+function saveKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('eb1a_scorer_api_key', key);
+  document.getElementById('keyStatus').textContent = key ? '✅ Saved' : 'Not set';
+  document.getElementById('keyStatus').style.color = key ? 'var(--green)' : 'var(--muted)';
+}
+
+function loadKey() {
+  const k = localStorage.getItem('eb1a_scorer_api_key') || '';
+  document.getElementById('apiKeyInput').value = k;
+  document.getElementById('keyStatus').textContent = k ? '✅ Saved' : 'Not set';
+  document.getElementById('keyStatus').style.color = k ? 'var(--green)' : 'var(--muted)';
+}
+
+// ──────────────────────────────────────────────
+//  CHAR COUNT
+// ──────────────────────────────────────────────
+function updateCharCount() {
+  const n = document.getElementById('cvInput').value.length;
+  document.getElementById('charCount').textContent = n.toLocaleString() + ' characters';
+}
+
+// ──────────────────────────────────────────────
+//  SAMPLE CV
+// ──────────────────────────────────────────────
+const SAMPLE_CV = `Dr. Aisha Patel — AI Researcher & Robotics Engineer
+
+EDUCATION
+Ph.D. Computer Science, MIT (2020) — Robotics, Computer Vision
+B.S. Electrical Engineering, IIT Bombay (2015) — Gold Medalist
+
+PROFESSIONAL EXPERIENCE
+Senior Research Scientist, Google DeepMind (2020–present)
+- Technical lead on autonomous manipulation team (8 engineers)
+- Developed SLAM-X algorithm deployed in 3 commercial robotics products (200K+ units)
+
+Research Intern, Microsoft Research Cambridge (2019)
+- Co-invented neural architecture search method published at NeurIPS 2019
+
+PUBLICATIONS (Google Scholar: 1,100+ citations)
+1. "SLAM-X: Scalable Mapping for Autonomous Systems" — ICRA 2021 (380 citations, Best Paper)
+2. "Neural Policy Optimization for Dexterous Manipulation" — NeurIPS 2020 (310 citations)
+3. "Few-Shot Perception for Robot Manipulation" — CVPR 2022 (180 citations)
+4. "Efficient Transformers for Real-Time Robotics" — ICLR 2023 (130 citations)
+5. "Sim-to-Real Transfer via Domain Randomization" — CoRL 2023 (100 citations)
+
+PATENTS
+- US Patent 11,234,567: "Real-Time SLAM in Dynamic Environments" (2022)
+- US Patent 11,456,789: "Neural Architecture for Robot Perception" (2023)
+- UK Patent GB2601234: "Efficient Sensor Fusion for Autonomous Vehicles" (2022)
+
+AWARDS & HONORS
+- MIT Presidential Fellowship (2016)
+- Best Paper Award, ICRA 2021
+- Forbes 30 Under 30 — Science & Technology (2022)
+- NSF CAREER Award nominee (2023)
+- Outstanding Reviewer Award, NeurIPS 2022
+
+MEDIA COVERAGE
+- IEEE Spectrum: "The Researcher Redefining Robot Vision" (March 2022) — profile piece
+- MIT Technology Review: "35 Innovators Under 35" list feature (2022)
+- TechCrunch: Interview on autonomous manipulation startups (2023)
+- Bloomberg Technology: quote and profile in AI researcher roundup (2023)
+
+PEER REVIEW & JUDGING
+- Reviewer: NeurIPS (2021, 2022, 2023), ICRA (2022, 2023), CVPR (2022, 2023)
+- Area Chair: ICLR 2023
+- NSF Grant Review Panel: Robotics Program (2022)
+- PhD dissertation committee: Stanford (2022), CMU (2023)
+
+CRITICAL ROLES
+- Technical Lead, Google DeepMind Autonomous Manipulation Team (2021–present)
+- Advisory Board Member, RoboStartup Inc. (Series A, $12M)
+- Program Committee, RobotWorld Conference (2023)
+
+COMPENSATION
+- Base salary: $295,000 + $180,000/year equity (verifiable via offer letter)
+- Top 3% for research scientists in the United States (BLS/H-1B LCA data)
+
+OPEN SOURCE
+- slam-x library: 5,800 GitHub stars, used by 200+ universities and companies worldwide
+- Robotics perception toolkit: 2,100 stars, 400+ forks
+
+INVITED TALKS
+- Keynote, RobotWorld Conference 2023 (2,500 attendees)
+- Invited talk, Stanford AI Lab (2022)
+- Panelist, World Economic Forum — Future of AI (Davos, 2023)
+- Invited lecture, MIT CSAIL (2023)
+
+PROFESSIONAL MEMBERSHIPS
+- IEEE Senior Member (elected 2022 — requires 10+ years OR outstanding achievement)
+- ACM Member
+- Women in Robotics — Board Advisor (2022–present)`;
+
+function loadSample() {
+  document.getElementById('cvInput').value = SAMPLE_CV;
+  updateCharCount();
+}
+
+// ──────────────────────────────────────────────
+//  PROMPT
+// ──────────────────────────────────────────────
+function buildPrompt(cvText) {
+  return `You are an expert immigration attorney specializing in EB-1A "Extraordinary Ability" green card petitions. Analyze this CV against all 10 USCIS EB-1A criteria.
+
+EB-1A CRITERIA:
+1. Awards & Prizes — Receipt of nationally/internationally recognized prizes or awards for excellence
+2. Selective Memberships — Membership in associations requiring outstanding achievement (IEEE Fellow, ACM Fellow, National Academies, etc.)
+3. Published Media Coverage — Published material ABOUT the person in major media, trade publications, or professional journals
+4. Judging Others' Work — Peer review, grant panels, PhD committees, editorial boards, competition judging
+5. Original Contributions — Inventions, patents, methods, algorithms of major significance widely adopted by others
+6. Scholarly Articles — Authorship of peer-reviewed papers, conference proceedings, books
+7. Artistic Exhibitions / Major Presentations — Keynote/invited talks at major conferences, showcases, exhibitions
+8. Critical/Leading Role — Lead, director, VP, principal role in a distinguished organization
+9. High Salary / Remuneration — Top 10–15% compensation for the field (base salary, equity, etc.)
+10. Commercial Success — Revenue, product adoption, users, downloads, business metrics
+
+SCORING:
+- Score 0–10 for each criterion
+- 0 = no evidence at all
+- 1–3 = weak/indirect evidence
+- 4–6 = moderate evidence, needs strengthening
+- 7–9 = strong evidence
+- 10 = exceptional/bulletproof
+
+You need at least 3 criteria scoring 7+ for a competitive EB-1A case.
+
+Be honest, specific, and cite exact CV elements. Don't inflate scores.
+
+CV:
+---
+${cvText}
+---
+
+Respond ONLY with valid JSON (no markdown, no commentary):
+{
+  "overall_assessment": "2-3 sentence summary of their EB-1A chances and biggest strengths/weaknesses",
+  "case_strength": "strong" | "moderate" | "needs_work",
+  "strong_criteria_count": <number of criteria with score >= 7>,
+  "qualifying_criteria_count": <number of criteria with score >= 5>,
+  "criteria": [
+    {
+      "id": 1,
+      "code": "awards",
+      "title": "Awards & Prizes",
+      "score": <0-10>,
+      "verdict": "one sentence honest assessment",
+      "evidence": ["specific CV item that qualifies", "another specific item"],
+      "gaps": ["what is missing or how to strengthen this criterion"]
+    }
+  ],
+  "top_3_priorities": [
+    "Specific, actionable first priority to strengthen your case",
+    "Second priority",
+    "Third priority"
+  ],
+  "ready_to_file": true | false
+}
+
+Include all 10 criteria in the array, in order (id 1 through 10).`;
+}
+
+// ──────────────────────────────────────────────
+//  SCORE CV — direct Anthropic API call
+// ──────────────────────────────────────────────
+let progressTimer;
+
+function startProgress() {
+  let pct = 0;
+  const fill = document.getElementById('progressFill');
+  fill.style.width = '0%';
+  progressTimer = setInterval(() => {
+    pct = Math.min(pct + (Math.random() * 3 + 1), 88);
+    fill.style.width = pct + '%';
+  }, 400);
+}
+
+function stopProgress() {
+  clearInterval(progressTimer);
+  document.getElementById('progressFill').style.width = '100%';
+}
+
+async function scoreCV() {
+  const cvText = document.getElementById('cvInput').value.trim();
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+
+  if (!apiKey) {
+    showError('Please enter your Anthropic API key above.');
+    return;
+  }
+  if (!cvText || cvText.length < 100) {
+    showError('Please paste your CV text (at least a few paragraphs).');
+    return;
+  }
+
+  setLoading(true);
+  startProgress();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 4096,
+        messages: [{ role: 'user', content: buildPrompt(cvText) }],
+      }),
+    });
+
+    stopProgress();
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `API error ${res.status}`);
+    }
+
+    const data = await res.json();
+    const raw = data.content?.[0]?.text?.trim() || '';
+
+    // Strip markdown code fences if present
+    let cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    const parsed = JSON.parse(cleaned);
+
+    renderResults(parsed);
+  } catch (err) {
+    stopProgress();
+    showError('Error: ' + err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ──────────────────────────────────────────────
+//  UI HELPERS
+// ──────────────────────────────────────────────
+function setLoading(on) {
+  document.getElementById('loadingBox').style.display = on ? 'block' : 'none';
+  const btn = document.getElementById('scoreBtn');
+  btn.disabled = on;
+  btn.innerHTML = on ? '⏳ Analyzing...' : '🔍 Score My CV';
+  if (!on) document.getElementById('results').style.display = 'none';
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 8000);
+}
+
+function resetAll() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('cvInput').value = '';
+  updateCharCount();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ──────────────────────────────────────────────
+//  RENDER RESULTS
+// ──────────────────────────────────────────────
+function renderResults(data) {
+  // Strength badge
+  const map = {
+    strong:     ['💪 Strong Case', 'strength-strong'],
+    moderate:   ['🟡 Moderate Case', 'strength-moderate'],
+    needs_work: ['🔴 Needs Strengthening', 'strength-needs_work'],
+  };
+  const [label, cls] = map[data.case_strength] || ['Unknown', 'strength-moderate'];
+  document.getElementById('strengthBadge').innerHTML =
+    `<span class="strength-badge ${cls}">${label}</span>`;
+
+  document.getElementById('assessmentText').textContent = data.overall_assessment;
+
+  // Stats
+  const scores = (data.criteria || []).map(c => c.score);
+  const avg = scores.length
+    ? (scores.reduce((a,b) => a+b, 0) / scores.length).toFixed(1)
+    : '—';
+  document.getElementById('statStrong').textContent = data.strong_criteria_count ?? '—';
+  document.getElementById('statAvg').textContent = avg;
+  document.getElementById('statMeet').textContent = data.qualifying_criteria_count ?? '—';
+
+  // Ready to file
+  const rfEl = document.getElementById('readyToFile');
+  rfEl.innerHTML = data.ready_to_file
+    ? '<div class="ready-tag ready-yes">✅ Potentially ready to file — consult a qualified immigration attorney</div>'
+    : '<div class="ready-tag ready-no">⚠️ Strengthen 2–3 more criteria before filing</div>';
+
+  // Priorities
+  const pl = document.getElementById('prioritiesList');
+  pl.innerHTML = (data.top_3_priorities || []).map((p, i) => `
+    <div class="priority-item">
+      <div class="priority-num">${i + 1}</div>
+      <div class="priority-text">${escHtml(p)}</div>
+    </div>
+  `).join('');
+
+  // Criteria cards
+  const grid = document.getElementById('criteriaGrid');
+  grid.innerHTML = (data.criteria || []).map(c => {
+    const tier = c.score >= 7 ? 'high' : c.score >= 4 ? 'med' : 'low';
+    const pillCls = `pill-${tier}`;
+    const barColor = c.score >= 7 ? 'var(--green)' : c.score >= 4 ? 'var(--yellow)' : 'var(--red)';
+
+    const evidenceHTML = (c.evidence || []).slice(0, 3).map(e =>
+      `<div class="ev-item">${escHtml(e)}</div>`).join('');
+
+    const gapsHTML = (c.gaps || []).slice(0, 2).map(g =>
+      `<div class="gap-item">${escHtml(g)}</div>`).join('');
+
+    return `
+      <div class="crit-card tier-${tier}">
+        <div class="crit-top">
+          <div class="crit-title">C${c.id}: ${escHtml(c.title)}</div>
+          <span class="score-pill ${pillCls}">${c.score}/10</span>
+        </div>
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" style="background:${barColor};" data-width="${c.score * 10}"></div>
+        </div>
+        <div class="crit-verdict">${escHtml(c.verdict)}</div>
+        ${evidenceHTML ? `<div class="evidence-block"><div class="block-label">Evidence Found</div>${evidenceHTML}</div>` : ''}
+        ${gapsHTML ? `<div class="gaps-block" style="margin-top:8px;"><div class="block-label">Gaps / Next Steps</div>${gapsHTML}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('results').style.display = 'block';
+
+  // Animate bars after render
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.width + '%';
+    });
+  });
+
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ──────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadKey();
+  updateCharCount();
+});
+</script>
+
+</body>
+</html>
